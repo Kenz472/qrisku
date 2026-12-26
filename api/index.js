@@ -20,24 +20,24 @@ const qrisku = new Qriskuu({
     webhookSecret: settings.webhookSecret
 });
 
-// 1. Endpoint buat QRIS Custom (Generate Gambar)
+// 1. Endpoint buat Custom QRIS (Gambar)
 app.get('/api/generate-qris', async (req, res) => {
     const { text } = req.query;
-    if (!text) return res.status(400).json({ status: false, message: 'Parameter text (string qris) diperlukan!' });
+    if (!text) return res.status(400).json({ success: false, message: 'Parameter text diperlukan!' });
 
     try {
         const buffer = await createCustomQris(text);
         res.setHeader('Content-Type', 'image/png');
         res.send(buffer);
     } catch (error) {
-        res.status(500).json({ status: false, message: error.message });
+        res.status(500).json({ success: false, message: error.message });
     }
 });
 
-// 2. Endpoint Create Payment Qriskuu
+// 2. Endpoint Create Payment
 app.post('/api/create-payment', async (req, res) => {
     const { amount, fee, method } = req.body;
-    if (!amount) return res.status(400).json({ status: false, message: 'Amount wajib diisi!' });
+    if (!amount) return res.status(400).json({ success: false, message: 'Amount wajib diisi!' });
 
     const result = await qrisku.payment({ amount, fee, method });
     res.json(result);
@@ -50,13 +50,19 @@ app.get('/api/status/:trxId', async (req, res) => {
     res.json(result);
 });
 
-// 4. Endpoint Ambil Profil Merchant
+// 4. Endpoint Batalkan Pembayaran (Cancel)
+app.post('/api/cancel/:trxId', async (req, res) => {
+    const { trxId } = req.params;
+    const result = await qrisku.cancelPayment(trxId);
+    res.json(result);
+});
+
+// 5. Endpoint Ambil Profil Merchant
 app.get('/api/profile-data', async (req, res) => {
     const result = await qrisku.getProfile();
     res.json(result);
 });
 
-// Jalankan server lokal (opsional, Vercel akan otomatis membaca instance express ini)
 if (require.main === module) {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => console.log(`Server berjalan di port ${PORT}`));

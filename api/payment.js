@@ -26,15 +26,15 @@ class Qriskuu {
     _handleError(error) {
         if (error.response) {
             return {
-                status: false,
-                statusCode: error.response.status,
+                success: false,
+                code: error.response.status,
                 message: error.response.data?.message || error.response.data?.error || 'Terjadi kesalahan pada server qriskuu.',
-                data: error.response.data
+                data: error.response.data?.data || null
             };
         }
         return {
-            status: false,
-            statusCode: 500,
+            success: false,
+            code: 500,
             message: error.message || 'Network / internal error.',
             data: null
         };
@@ -48,12 +48,7 @@ class Qriskuu {
                 ...(data.method && { method: data.method })
             });
 
-            return {
-                status: true,
-                statusCode: response.status,
-                message: 'Transaction created successfully',
-                Result: response.data.data
-            };
+            return response.data; // Mengembalikan format mentah sesuai API aslinya
         } catch (error) {
             return this._handleError(error);
         }
@@ -62,11 +57,16 @@ class Qriskuu {
     checkStatus = async (trxId) => {
         try {
             const response = await this.client.get(`/payments/${trxId}/status`);
-            return {
-                status: true,
-                statusCode: response.status,
-                Result: response.data.data
-            };
+            return response.data;
+        } catch (error) {
+            return this._handleError(error);
+        }
+    };
+
+    cancelPayment = async (trxId) => {
+        try {
+            const response = await this.client.post(`/payments/${trxId}/cancel`);
+            return response.data;
         } catch (error) {
             return this._handleError(error);
         }
@@ -75,11 +75,7 @@ class Qriskuu {
     getProfile = async () => {
         try {
             const response = await this.client.get('/merchant/profile');
-            return {
-                status: true,
-                statusCode: response.status,
-                Result: response.data.data
-            };
+            return response.data;
         } catch (error) {
             return this._handleError(error);
         }
