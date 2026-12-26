@@ -3,96 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Qriskuu Payment Gateway</title>
+    <title>Qriskuu - Secure Payment Gateway</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen flex flex-col items-center justify-center p-4">
+<body class="bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 min-h-screen flex flex-col items-center justify-center p-4 text-slate-100">
 
-    <div class="bg-white/80 backdrop-blur-md border border-white/40 p-8 rounded-3xl shadow-2xl w-full max-w-md transition-all duration-300">
+    <!-- Container Utama -->
+    <div class="bg-white/10 backdrop-blur-xl border border-white/15 p-6 sm:p-8 rounded-3xl shadow-2xl w-full max-w-md transition-all duration-300">
         
-        <!-- Header Title -->
+        <!-- Header -->
         <div class="text-center mb-6">
-            <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Instant QRIS</span>
-            <h1 class="text-2xl font-extrabold text-slate-800 mt-2">Qriskuu Gateway</h1>
-            <p class="text-xs text-slate-500 mt-1">Buat pembayaran QRIS instan dan otomatis</p>
+            <span class="inline-block bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-widest shadow-md">QRIS Instant Payment</span>
+            <h1 class="text-2xl font-extrabold text-white mt-2 tracking-tight">Qriskuu Checkout</h1>
+            <p class="text-xs text-slate-400 mt-1">Sistem pembayaran QR code cepat, aman, & otomatis</p>
         </div>
         
         <!-- Form Section -->
         <div id="formSection" class="space-y-4">
             <div>
-                <label class="block text-slate-700 text-xs font-bold uppercase tracking-wider mb-2">Masukkan Nominal (Rp)</label>
+                <label class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">Nominal Pembayaran (Rp)</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-semibold">Rp</span>
-                    <input type="number" id="amount" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition text-slate-800 font-semibold placeholder:font-normal" placeholder="150000">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-indigo-400 font-bold">Rp</span>
+                    <input type="number" id="amount" class="w-full pl-11 pr-4 py-3.5 bg-slate-900/60 border border-slate-700/80 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-slate-900 text-white font-bold placeholder:font-normal placeholder:text-slate-600 transition" placeholder="Contoh: 150000">
                 </div>
             </div>
 
-            <button onclick="createPayment()" id="btnCreate" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2">
+            <button onclick="createPayment()" id="btnCreate" class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-indigo-500/25 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2">
                 <span>Buat QRIS Sekarang</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </button>
         </div>
 
-        <!-- Result Section -->
-        <div id="resultSection" class="hidden flex flex-col items-center animate-fadeIn">
-            <div class="w-full bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 text-sm space-y-2">
-                <div class="flex justify-between border-b border-slate-200 pb-2">
-                    <span class="text-slate-500">ID Transaksi</span>
-                    <span id="resId" class="font-mono font-bold text-slate-800"></span>
+        <!-- Result / Checkout Section -->
+        <div id="resultSection" class="hidden flex flex-col items-center">
+            
+            <!-- Detail Informasi Transaksi -->
+            <div class="w-full bg-slate-900/70 p-4 rounded-2xl border border-white/10 mb-4 text-xs space-y-2.5">
+                <div class="flex justify-between border-b border-white/5 pb-2">
+                    <span class="text-slate-400">ID Transaksi</span>
+                    <span id="resId" class="font-mono font-bold text-indigo-400"></span>
                 </div>
-                <div class="flex justify-between border-b border-slate-200 pb-2">
-                    <span class="text-slate-500">Status</span>
-                    <span id="resStatus" class="font-bold uppercase px-2 py-0.5 rounded text-xs bg-yellow-100 text-yellow-700">Pending</span>
+                <div class="flex justify-between border-b border-white/5 pb-2">
+                    <span class="text-slate-400">Status Pembayaran</span>
+                    <span id="resStatusBadge" class="font-extrabold uppercase px-2.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-400 border border-amber-500/30">Pending</span>
                 </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Total Tagihan</span>
-                    <span class="font-bold text-indigo-600">Rp <span id="resAmount"></span></span>
+                <div class="flex justify-between border-b border-white/5 pb-2">
+                    <span class="text-slate-400">Total Nominal</span>
+                    <span class="font-bold text-emerald-400">Rp <span id="resAmount"></span></span>
+                </div>
+                <div class="flex justify-between items-center pt-0.5">
+                    <span class="text-slate-400">Waktu Kedaluwarsa</span>
+                    <span id="countdownTimer" class="font-mono font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">--:--</span>
                 </div>
             </div>
 
             <!-- QR Image Box -->
-            <div class="relative p-3 bg-white border-2 border-indigo-100 rounded-2xl shadow-md mb-5 group">
-                <img id="qrisImage" src="" alt="Custom QRIS" class="w-64 h-64 object-contain rounded-xl">
+            <div class="relative p-3.5 bg-white rounded-3xl shadow-xl mb-5 group border-4 border-white/20">
+                <img id="qrisImage" src="" alt="Custom QRIS" class="w-56 h-56 object-contain rounded-xl">
+                <div id="qrOverlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm rounded-3xl flex items-center justify-center hidden">
+                    <p id="overlayText" class="text-white font-bold text-sm text-center px-4"></p>
+                </div>
             </div>
             
-            <!-- Action Control Buttons -->
+            <!-- Tombol Aksi Interaktif -->
             <div id="actionButtons" class="grid grid-cols-2 gap-3 w-full">
-                <button onclick="checkStatus()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md shadow-emerald-600/20 active:scale-95 transition-all duration-150 flex items-center justify-center gap-1.5 text-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                    Cek Status
+                <button onclick="checkStatusManual()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-2xl shadow-lg shadow-emerald-600/20 active:scale-95 transition-all duration-150 flex items-center justify-center gap-1.5 text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Refresh Status
                 </button>
-                <button onclick="cancelPayment()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold py-2.5 px-4 rounded-xl active:scale-95 transition-all duration-150 flex items-center justify-center gap-1.5 text-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                <button onclick="cancelPayment()" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold py-3 px-4 rounded-2xl active:scale-95 transition-all duration-150 flex items-center justify-center gap-1.5 text-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     Batalkan
                 </button>
             </div>
 
-            <button onclick="resetForm()" class="mt-5 text-xs text-slate-400 hover:text-indigo-600 font-medium transition flex items-center gap-1">
+            <button onclick="resetForm()" class="mt-5 text-xs text-slate-400 hover:text-white font-medium transition flex items-center gap-1">
                 &larr; Buat Transaksi Baru
             </button>
         </div>
     </div>
     
-    <!-- Footer Navigation Link -->
+    <!-- Link Ke Profil -->
     <div class="mt-6">
-        <a href="/profile.html" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-full shadow-sm text-sm font-semibold text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition-all">
+        <a href="/profile.html" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 border border-white/10 rounded-full shadow-lg text-xs font-bold text-slate-200 hover:text-white transition-all backdrop-blur-md">
             <span>Lihat Profil Merchant</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
     </div>
 
     <script>
         let currentTrxId = '';
+        let pollInterval = null;
+        let countdownInterval = null;
 
         async function createPayment() {
             const amount = document.getElementById('amount').value;
-            if(!amount) return alert('Masukkan nominal terlebih dahulu!');
+            if(!amount) return alert('Masukkan nominal pembayaran terlebih dahulu!');
 
             const btn = document.getElementById('btnCreate');
             btn.disabled = true;
@@ -111,50 +121,96 @@
                     currentTrxId = data.id;
 
                     document.getElementById('resId').innerText = data.id;
-                    document.getElementById('resStatus').innerText = data.status;
-                    document.getElementById('resStatus').className = "font-bold uppercase px-2 py-0.5 rounded text-xs bg-yellow-100 text-yellow-700";
                     document.getElementById('resAmount').innerText = data.amount.toLocaleString('id-ID');
+                    
+                    updateStatusUI(data.status);
 
+                    // Generate custom QR
                     const textToQr = data.payment_link || data.qr_url;
                     const imgRes = await fetch(`/api/generate-qris?text=${encodeURIComponent(textToQr)}`);
                     const blob = await imgRes.blob();
                     document.getElementById('qrisImage').src = URL.createObjectURL(blob);
 
+                    // Sembunyikan overlay QR jika sebelumnya aktif
+                    document.getElementById('qrOverlay').classList.add('hidden');
+                    document.getElementById('actionButtons').classList.remove('hidden');
+
                     document.getElementById('formSection').classList.add('hidden');
                     document.getElementById('resultSection').classList.remove('hidden');
-                    document.getElementById('actionButtons').classList.remove('hidden');
+
+                    // Mulai Countdown Timer berdasarkan expired_at & created_at
+                    startCountdown(data.expired_at);
+
+                    // Mulai Auto-polling status pembayaran setiap 3 detik
+                    startPolling();
                 } else {
                     alert('Gagal: ' + response.message);
                 }
             } catch (e) {
-                alert('Terjadi kesalahan koneksi.');
+                alert('Terjadi kesalahan jaringan.');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<span>Buat QRIS Sekarang</span><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>`;
+                btn.innerHTML = `<span>Buat QRIS Sekarang</span><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>`;
             }
         }
 
-        async function checkStatus() {
-            if (!currentTrxId) return;
-            const res = await fetch(`/api/status/${currentTrxId}`);
-            const response = await res.json();
+        function startCountdown(expiredTimestamp) {
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            const expireTime = expiredTimestamp * 1000;
 
-            if(response.success) {
-                const data = response.data;
-                const statusEl = document.getElementById('resStatus');
-                statusEl.innerText = data.status;
+            countdownInterval = setInterval(() => {
+                const now = new Date().getTime();
+                const distance = expireTime - now;
 
-                if(data.status === 'paid') {
-                    statusEl.className = "font-bold uppercase px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-700";
-                    alert('🎉 Pembayaran BERHASIL (Paid)! Metode: ' + (data.payment_from || 'QRIS'));
-                } else if(data.status === 'canceled') {
-                    statusEl.className = "font-bold uppercase px-2 py-0.5 rounded text-xs bg-rose-100 text-rose-700";
-                    alert('Transaksi ini telah dibatalkan.');
-                } else {
-                    alert('Status saat ini: ' + data.status);
+                if (distance < 0) {
+                    clearInterval(countdownInterval);
+                    document.getElementById('countdownTimer').innerText = "Waktu Habis";
+                    triggerExpiredState();
+                    return;
                 }
-            } else {
-                alert('Gagal mengecek status: ' + response.message);
+
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('countdownTimer').innerText = 
+                    String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
+            }, 1000);
+        }
+
+        function startPolling() {
+            if (pollInterval) clearInterval(pollInterval);
+            
+            pollInterval = setInterval(async () => {
+                if (!currentTrxId) return;
+                try {
+                    const res = await fetch(`/api/status/${currentTrxId}`);
+                    const response = await res.json();
+                    if(response.success) {
+                        const status = response.data.status;
+                        updateStatusUI(status);
+
+                        if(status === 'paid' || status === 'canceled' || status === 'expired') {
+                            clearInterval(pollInterval);
+                            clearInterval(countdownInterval);
+                        }
+                    }
+                } catch(err) {
+                    console.error("Polling error:", err);
+                }
+            }, 3000);
+        }
+
+        async function checkStatusManual() {
+            if (!currentTrxId) return;
+            try {
+                const res = await fetch(`/api/status/${currentTrxId}`);
+                const response = await res.json();
+                if(response.success) {
+                    updateStatusUI(response.data.status);
+                }
+            } catch(e) {
+                alert('Gagal mengecek status.');
             }
         }
 
@@ -162,21 +218,66 @@
             if (!currentTrxId) return;
             if(!confirm('Apakah Anda yakin ingin membatalkan transaksi ini?')) return;
 
-            const res = await fetch(`/api/cancel/${currentTrxId}`, { method: 'POST' });
-            const response = await res.json();
+            try {
+                const res = await fetch(`/api/cancel/${currentTrxId}`, { method: 'POST' });
+                const response = await res.json();
 
-            if(response.success) {
-                const statusEl = document.getElementById('resStatus');
-                statusEl.innerText = response.data.status;
-                statusEl.className = "font-bold uppercase px-2 py-0.5 rounded text-xs bg-rose-100 text-rose-700";
-                document.getElementById('actionButtons').classList.add('hidden');
-                alert('Transaksi berhasil dibatalkan.');
-            } else {
-                alert('Gagal membatalkan: ' + response.message);
+                if(response.success) {
+                    updateStatusUI(response.data.status);
+                    if (pollInterval) clearInterval(pollInterval);
+                    if (countdownInterval) clearInterval(countdownInterval);
+                } else {
+                    alert('Gagal membatalkan: ' + response.message);
+                }
+            } catch(e) {
+                alert('Terjadi kesalahan.');
             }
         }
 
+        function updateStatusUI(status) {
+            const badge = document.getElementById('resStatusBadge');
+            const overlay = document.getElementById('qrOverlay');
+            const overlayText = document.getElementById('overlayText');
+            const actionBtns = document.getElementById('actionButtons');
+
+            badge.className = "font-extrabold uppercase px-2.5 py-0.5 rounded-full text-[10px] border";
+
+            if(status === 'paid') {
+                badge.classList.add('bg-emerald-500/20', 'text-emerald-400', 'border-emerald-500/30');
+                badge.innerText = 'PAID (BERHASIL)';
+                overlayText.innerText = '✨ PEMBAYARAN BERHASIL ✨';
+                overlay.classList.remove('hidden');
+                actionBtns.classList.add('hidden');
+            } else if(status === 'canceled') {
+                badge.classList.add('bg-rose-500/20', 'text-rose-400', 'border-rose-500/30');
+                badge.innerText = 'CANCELED (DIBATALKAN)';
+                overlayText.innerText = '❌ TRANSAKSI DIBATALKAN ❌';
+                overlay.classList.remove('hidden');
+                actionBtns.classList.add('hidden');
+            } else if(status === 'expired') {
+                triggerExpiredState();
+            } else {
+                badge.classList.add('bg-amber-500/20', 'text-amber-400', 'border-amber-500/30');
+                badge.innerText = 'PENDING';
+            }
+        }
+
+        function triggerExpiredState() {
+            const badge = document.getElementById('resStatusBadge');
+            const overlay = document.getElementById('qrOverlay');
+            const overlayText = document.getElementById('overlayText');
+            const actionBtns = document.getElementById('actionButtons');
+
+            badge.className = "font-extrabold uppercase px-2.5 py-0.5 rounded-full text-[10px] bg-slate-700 text-slate-300 border border-slate-600";
+            badge.innerText = 'EXPIRED';
+            overlayText.innerText = '⏰ WAKTU KEDALUWARSA ⏰';
+            overlay.classList.remove('hidden');
+            actionBtns.classList.add('hidden');
+        }
+
         function resetForm() {
+            if (pollInterval) clearInterval(pollInterval);
+            if (countdownInterval) clearInterval(countdownInterval);
             currentTrxId = '';
             document.getElementById('amount').value = '';
             document.getElementById('formSection').classList.remove('hidden');

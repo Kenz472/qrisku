@@ -3,30 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil Merchant QRIS</title>
+    <title>Profil Merchant - Qriskuu</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen flex flex-col items-center justify-center p-4">
+<body class="bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 min-h-screen flex flex-col items-center justify-center p-4 text-slate-100">
 
-    <div class="bg-white/80 backdrop-blur-md border border-white/40 p-8 rounded-3xl shadow-2xl w-full max-w-md text-center">
+    <div class="bg-white/10 backdrop-blur-xl border border-white/15 p-8 rounded-3xl shadow-2xl w-full max-w-md text-center">
         
-        <h1 class="text-xl font-extrabold text-slate-800 mb-6">Informasi Merchant</h1>
+        <h1 class="text-xl font-extrabold text-white mb-6 tracking-tight">Profil Merchant</h1>
         
         <div id="profileContainer" class="flex flex-col items-center justify-center space-y-3">
+            <!-- Skeleton Loader -->
             <div class="animate-pulse flex flex-col items-center w-full">
-                <div class="rounded-full bg-slate-200 h-20 w-20 mb-4"></div>
-                <div class="h-4 bg-slate-200 rounded w-3/4 mb-2"></div>
-                <div class="h-3 bg-slate-200 rounded w-1/2"></div>
+                <div class="rounded-full bg-white/15 h-24 w-24 mb-4"></div>
+                <div class="h-4 bg-white/15 rounded w-3/4 mb-2"></div>
+                <div class="h-3 bg-white/15 rounded w-1/2"></div>
             </div>
         </div>
 
         <div class="mt-8">
-            <a href="/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl shadow-md transition-all text-sm active:scale-95">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            <a href="/" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-2xl shadow-lg shadow-indigo-600/30 transition-all text-xs uppercase tracking-wider active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 <span>Kembali ke Beranda</span>
             </a>
         </div>
@@ -44,25 +45,25 @@
                     container.innerHTML = `
                         <div class="relative mb-2">
                             ${profile.logo_url 
-                                ? `<img src="${profile.logo_url}" class="w-24 h-24 rounded-full shadow-lg object-cover border-4 border-white">` 
-                                : `<div class="w-24 h-24 rounded-full bg-indigo-600 text-white flex items-center justify-center text-3xl font-bold shadow-lg border-4 border-white">${(profile.name || profile.merchant_name || 'M').charAt(0).toUpperCase()}</div>`
+                                ? `<img src="${profile.logo_url}" class="w-24 h-24 rounded-full shadow-xl object-cover border-4 border-white/20">` 
+                                : `<div class="w-24 h-24 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center text-3xl font-black shadow-xl border-4 border-white/20">${(profile.name || profile.merchant_name || 'M').charAt(0).toUpperCase()}</div>`
                             }
                         </div>
-                        <h2 class="text-xl font-bold text-slate-800 mt-2">${profile.name || profile.merchant_name || 'Tanpa Nama'}</h2>
-                        <p class="text-xs text-slate-400 font-medium mb-4">${profile.email || 'Aktivasi Berhasil'}</p>
+                        <h2 class="text-xl font-extrabold text-white mt-2">${profile.name || profile.merchant_name || 'Tanpa Nama'}</h2>
+                        <p class="text-xs text-indigo-300 font-medium mb-4">${profile.email || 'Verified Merchant'}</p>
                         
-                        <div class="w-full bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left text-sm space-y-2 mt-2">
+                        <div class="w-full bg-slate-900/60 p-4 rounded-2xl border border-white/10 text-left text-xs space-y-2.5 mt-2">
                             <div class="flex justify-between items-center">
-                                <span class="text-slate-500 text-xs uppercase tracking-wider font-semibold">Status Akun</span>
-                                <span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 font-bold text-xs rounded-full">${profile.status || 'Active'}</span>
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider">Status Akun</span>
+                                <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 font-extrabold rounded-full border border-emerald-500/30">${profile.status || 'Active'}</span>
                             </div>
                         </div>
                     `;
                 } else {
-                    container.innerHTML = `<p class="text-rose-500 text-sm font-medium">Gagal memuat profil: ${response.message || 'Data tidak ditemukan'}</p>`;
+                    container.innerHTML = `<p class="text-rose-400 text-xs font-semibold">Gagal memuat profil: ${response.message || 'Data tidak ditemukan'}</p>`;
                 }
             } catch (err) {
-                document.getElementById('profileContainer').innerHTML = `<p class="text-rose-500 text-sm font-medium">Terjadi kesalahan koneksi server.</p>`;
+                document.getElementById('profileContainer').innerHTML = `<p class="text-rose-400 text-xs font-semibold">Terjadi kesalahan koneksi server.</p>`;
             }
         }
         loadProfile();
