@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Merchant QRIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-md">
+        <h1 class="text-2xl font-bold text-center mb-4 text-green-600">Profil Merchant</h1>
+        <div id="profileData" class="text-gray-700 space-y-2">
+            <p>Memuat data...</p>
+        </div>
+        <div class="mt-6">
+            <a href="/" class="text-blue-500 hover:underline">&larr; Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <script>
+        async function loadProfile() {
+            const res = await fetch('/api/profile-data');
+            const data = await res.json();
+            const container = document.getElementById('profileData');
+
+            if(data.status) {
+                container.innerHTML = `
+                    <p><strong>Nama:</strong> ${data.Result.name || '-'}</p>
+                    <p><strong>Email:</strong> ${data.Result.email || '-'}</p>
+                    <p><strong>Status:</strong> ${data.Result.status || '-'}</p>
+                `;
+            } else {
+                container.innerHTML = `<p class="text-red-500">Gagal memuat profil: ${data.message}</p>`;
+            }
+        }
+        loadProfile();
+    </script>
+</body>
+</html>
