@@ -9,28 +9,27 @@
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         @keyframes pulse-ring {
-            0% { box-shadow: 0 0 0 0 rgba(99,102,241,0.5); }
+            0% { box-shadow: 0 0 0 0 rgba(99,102,241,0.45); }
             70% { box-shadow: 0 0 0 16px rgba(99,102,241,0); }
             100% { box-shadow: 0 0 0 0 rgba(99,102,241,0); }
         }
         .qr-glow { animation: pulse-ring 2.2s infinite; }
         .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.15); }
-        .qr-img { image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; }
+        .qr-img { image-rendering: -webkit-optimize-contrast; }
     </style>
 </head>
 <body class="bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 min-h-screen flex flex-col items-center justify-center p-4 text-slate-100">
 
-    <!-- Container Utama -->
     <div class="glass p-6 sm:p-8 rounded-3xl shadow-2xl w-full max-w-lg transition-all duration-300">
-        
+
         <!-- Header -->
         <div class="text-center mb-6">
             <span class="inline-block bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-widest shadow-md">QRIS Instant Payment</span>
             <h1 class="text-2xl font-extrabold text-white mt-2 tracking-tight">Qriskuu Checkout</h1>
             <p class="text-xs text-slate-400 mt-1">Sistem pembayaran QR code cepat, aman, & otomatis</p>
         </div>
-        
-        <!-- Form Section -->
+
+        <!-- Form -->
         <div id="formSection" class="space-y-4">
             <div>
                 <label class="block text-slate-300 text-xs font-bold uppercase tracking-wider mb-2">Nominal Pembayaran (Rp)</label>
@@ -46,10 +45,9 @@
             </button>
         </div>
 
-        <!-- Result / Checkout Section -->
+        <!-- Result -->
         <div id="resultSection" class="hidden flex flex-col items-center">
-            
-            <!-- Detail Informasi Transaksi -->
+
             <div class="w-full bg-slate-900/70 p-4 rounded-2xl border border-white/10 mb-4 text-xs space-y-2.5">
                 <div class="flex justify-between border-b border-white/5 pb-2">
                     <span class="text-slate-400">ID Transaksi</span>
@@ -69,15 +67,14 @@
                 </div>
             </div>
 
-            <!-- QR Image Box - LEBIH BESAR -->
+            <!-- QR BESAR LANGSUNG DARI qr_url -->
             <div class="relative p-4 bg-white rounded-3xl shadow-2xl mb-5 border-4 border-indigo-500/30 qr-glow">
-                <img id="qrisImage" src="" alt="Custom QRIS" class="w-72 h-72 sm:w-80 sm:h-80 object-contain rounded-2xl qr-img">
+                <img id="qrisImage" src="" alt="QRIS Pembayaran" class="w-72 h-72 sm:w-80 sm:h-80 object-contain rounded-2xl qr-img">
                 <div id="qrOverlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm rounded-3xl flex items-center justify-center hidden">
                     <p id="overlayText" class="text-white font-bold text-sm text-center px-4"></p>
                 </div>
             </div>
-            
-            <!-- Tombol Aksi Interaktif -->
+
             <div id="actionButtons" class="grid grid-cols-2 gap-3 w-full">
                 <button onclick="checkStatusManual()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-2xl shadow-lg shadow-emerald-600/20 active:scale-95 transition-all duration-150 flex items-center justify-center gap-1.5 text-xs">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -94,8 +91,7 @@
             </button>
         </div>
     </div>
-    
-    <!-- Link Ke Profil -->
+
     <div class="mt-6">
         <a href="/profile.html" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 border border-white/10 rounded-full shadow-lg text-xs font-bold text-slate-200 hover:text-white transition-all backdrop-blur-md">
             <span>Lihat Profil Merchant</span>
@@ -111,7 +107,7 @@
 
         async function createPayment() {
             const amount = document.getElementById('amount').value;
-            if(!amount) return alert('Masukkan nominal pembayaran terlebih dahulu!');
+            if (!amount) return alert('Masukkan nominal pembayaran terlebih dahulu!');
 
             const btn = document.getElementById('btnCreate');
             btn.disabled = true;
@@ -125,47 +121,49 @@
                 });
                 const response = await res.json();
 
-                if(response.success) {
-                    const data = response.data;
-                    currentTrxId = data.id;
-
-                    document.getElementById('resId').innerText = data.id;
-                    document.getElementById('resAmount').innerText = data.amount.toLocaleString('id-ID');
-                    
-                    updateStatusUI(data.status);
-
-                    // ===== QR LANGSUNG DARI qr_url (PNG/JPG dari API) =====
-                    // Jika qr_url PNG, tetap tampil bagus. Jika ingin JPG, ganti ekstensi di URL.
-                    let qrSrc = data.qr_url || '';
-                    if (qrSrc && !qrSrc.match(/\.(png|jpg|jpeg|webp)$/i)) {
-                        qrSrc = qrSrc + '.png';
-                    }
-                    // Opsional: paksa .jpg agar lebih "bagus" sesuai permintaan
-                    // qrSrc = qrSrc.replace(/\.png$/i, '.jpg');
-                    document.getElementById('qrisImage').src = qrSrc;
-                    document.getElementById('qrisImage').onerror = function() {
-                        // fallback ke payment_link jika gambar gagal
-                        this.src = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(data.payment_link || data.qr_url)}`;
-                    };
-
-                    // Sembunyikan overlay QR jika sebelumnya aktif
-                    document.getElementById('qrOverlay').classList.add('hidden');
-                    document.getElementById('actionButtons').classList.remove('hidden');
-
-                    document.getElementById('formSection').classList.add('hidden');
-                    document.getElementById('resultSection').classList.remove('hidden');
-
-                    // Mulai Countdown Timer berdasarkan expired_at
-                    startCountdown(data.expired_at);
-
-                    // Mulai Auto-polling status pembayaran setiap 3 detik
-                    // Berjalan terus sampai paid / canceled / expired (bisa sampai 24 jam)
-                    startPolling();
-                } else {
+                if (!response.success) {
                     alert('Gagal: ' + response.message);
+                    return;
                 }
+
+                const data = response.data;
+                currentTrxId = data.id;
+
+                document.getElementById('resId').innerText = data.id;
+                document.getElementById('resAmount').innerText = Number(data.amount).toLocaleString('id-ID');
+
+                updateStatusUI(data.status);
+
+                // ==============================
+                // QR LANGSUNG DARI data.qr_url
+                // JANGAN generate ulang / jangan ubah ke payment_link
+                // ==============================
+                const qrImg = document.getElementById('qrisImage');
+                qrImg.src = data.qr_url;
+
+                // Cek apakah gambar QR berhasil dimuat
+                qrImg.onload = () => {
+                    console.log('QR image loaded:', data.qr_url);
+                };
+                qrImg.onerror = () => {
+                    console.warn('Gagal memuat qr_url:', data.qr_url);
+                };
+
+                document.getElementById('qrOverlay').classList.add('hidden');
+                document.getElementById('actionButtons').classList.remove('hidden');
+
+                document.getElementById('formSection').classList.add('hidden');
+                document.getElementById('resultSection').classList.remove('hidden');
+
+                // Countdown dari expired_at
+                startCountdown(data.expired_at);
+
+                // Auto polling status (cek 24 jam sampai paid/canceled/expired)
+                startPolling();
+
             } catch (e) {
                 alert('Terjadi kesalahan jaringan.');
+                console.error(e);
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<span>Buat QRIS Sekarang</span><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>`;
@@ -174,14 +172,13 @@
 
         function startCountdown(expiredTimestamp) {
             if (countdownInterval) clearInterval(countdownInterval);
-            
             const expireTime = expiredTimestamp * 1000;
 
             countdownInterval = setInterval(() => {
-                const now = new Date().getTime();
+                const now = Date.now();
                 const distance = expireTime - now;
 
-                if (distance < 0) {
+                if (distance <= 0) {
                     clearInterval(countdownInterval);
                     document.getElementById('countdownTimer').innerText = "Waktu Habis";
                     triggerExpiredState();
@@ -211,23 +208,23 @@
                 try {
                     const res = await fetch(`/api/status/${currentTrxId}`);
                     const response = await res.json();
-                    if(response.success) {
+
+                    if (response.success) {
                         const status = response.data.status;
                         updateStatusUI(status);
 
-                        // Jika sudah final (paid/canceled/expired) -> stop polling
-                        if(status === 'paid' || status === 'canceled' || status === 'expired') {
+                        if (status === 'paid' || status === 'canceled' || status === 'expired') {
                             pollingStop = true;
                             clearInterval(pollInterval);
                             clearInterval(countdownInterval);
                         }
                     }
-                } catch(err) {
+                } catch (err) {
                     console.error("Polling error:", err);
                 }
             }, 3000);
 
-            // Batas aman 24 jam (24 * 60 * 60 * 1000 ms)
+            // Safety limit 24 jam
             setTimeout(() => {
                 if (!pollingStop && currentTrxId) {
                     pollingStop = true;
@@ -243,23 +240,21 @@
             try {
                 const res = await fetch(`/api/status/${currentTrxId}`);
                 const response = await res.json();
-                if(response.success) {
-                    updateStatusUI(response.data.status);
-                }
-            } catch(e) {
+                if (response.success) updateStatusUI(response.data.status);
+            } catch (e) {
                 alert('Gagal mengecek status.');
             }
         }
 
         async function cancelPayment() {
             if (!currentTrxId) return;
-            if(!confirm('Apakah Anda yakin ingin membatalkan transaksi ini?')) return;
+            if (!confirm('Apakah Anda yakin ingin membatalkan transaksi ini?')) return;
 
             try {
                 const res = await fetch(`/api/cancel/${currentTrxId}`, { method: 'POST' });
                 const response = await res.json();
 
-                if(response.success) {
+                if (response.success) {
                     updateStatusUI(response.data.status);
                     pollingStop = true;
                     if (pollInterval) clearInterval(pollInterval);
@@ -267,7 +262,7 @@
                 } else {
                     alert('Gagal membatalkan: ' + response.message);
                 }
-            } catch(e) {
+            } catch (e) {
                 alert('Terjadi kesalahan.');
             }
         }
@@ -280,22 +275,23 @@
 
             badge.className = "font-extrabold uppercase px-2.5 py-0.5 rounded-full text-[10px] border";
 
-            if(status === 'paid') {
+            if (status === 'paid') {
                 badge.classList.add('bg-emerald-500/20', 'text-emerald-400', 'border-emerald-500/30');
                 badge.innerText = 'PAID (BERHASIL)';
                 overlayText.innerText = '✨ PEMBAYARAN BERHASIL ✨';
                 overlay.classList.remove('hidden');
                 actionBtns.classList.add('hidden');
                 clearInterval(countdownInterval);
-                document.getElementById('countdownTimer').innerText = "LUNAS";
-                document.getElementById('countdownTimer').className = "font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20";
-            } else if(status === 'canceled') {
+                const cd = document.getElementById('countdownTimer');
+                cd.innerText = "LUNAS";
+                cd.className = "font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20";
+            } else if (status === 'canceled') {
                 badge.classList.add('bg-rose-500/20', 'text-rose-400', 'border-rose-500/30');
                 badge.innerText = 'CANCELED (DIBATALKAN)';
                 overlayText.innerText = '❌ TRANSAKSI DIBATALKAN ❌';
                 overlay.classList.remove('hidden');
                 actionBtns.classList.add('hidden');
-            } else if(status === 'expired') {
+            } else if (status === 'expired') {
                 triggerExpiredState();
             } else {
                 badge.classList.add('bg-amber-500/20', 'text-amber-400', 'border-amber-500/30');
